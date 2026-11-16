@@ -8,6 +8,11 @@ import { CursorPaginationQueryDto } from '../common/dto/cursor-pagination.dto';
 export class ChatController {
   constructor(private readonly chatService: ChatService) {}
 
+  @Get('unread')
+  getUnread(@Req() req: any) {
+    return this.chatService.getUnread(req.user.id);
+  }
+
   @Get(':tripId/read')
   getReadStates(@Req() req: any, @Param('tripId', ParseIntPipe) tripId: number) {
     return this.chatService.getReadStates(req.user.id, tripId);

@@ -7,3 +7,9 @@ export class MarkReadDto {
   @IsInt()
   messageId: number;
 }
+
+export class UnreadTripDto {
+  tripId: number;
+  destination: string;
+  unreadCount: number;
+}

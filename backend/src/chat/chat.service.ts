@@ -2,13 +2,14 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateMessageDto } from './dto/create-message.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Message } from './entities/chat.entity';
-import { LessThan, Repository } from 'typeorm';
+import { IsNull, LessThan, MoreThan, Not, Repository } from 'typeorm';
 import { TripService } from '../trip/trip.service';
 import { MessageResponseDto } from './dto/message-response.dto';
 import { CursorPaginationQueryDto } from '../common/dto/cursor-pagination.dto';
 import { PaginatedResponseDto } from '../common/dto/paginated-response.dto';
 import { ReadState } from './entities/read-state.entity';
 import { ReadStateResponseDto } from './dto/read-state-response.dto';
+import { UnreadTripDto } from './dto/mark-read.dto';
 
 @Injectable()
 export class ChatService {
@@ -128,5 +129,28 @@ export class ChatService {
       relations: { user: true },
     });
     return states.map((s) => new ReadStateResponseDto(s));
+  }
+
+  async getUnread(userId: number): Promise<UnreadTripDto[]> {
+    const trips = await this.tripService.findAllForUser(userId);
+    if (!trips.length) return [];
+
+    const readStates = await this.readStateRepository.find({ where: { userId } });
+    const lastReadByTrip = new Map(readStates.map((s) => [s.tripId, s.lastReadMessageId]));
+
+    const counts = await Promise.all(
+      trips.map(async (trip) => {
+        const lastRead = lastReadByTrip.get(trip.id) ?? 0;
+        const unreadCount = await this.messagesRepository.count({
+          where: [
+            { tripId: trip.id, id: MoreThan(lastRead), senderId: Not(userId) },
+            { tripId: trip.id, id: MoreThan(lastRead), senderId: IsNull() },
+          ],
+        });
+        return { tripId: trip.id, destination: trip.destination, unreadCount };
+      }),
+    );
+
+    return counts.filter((c) => c.unreadCount > 0);
   }
 }
