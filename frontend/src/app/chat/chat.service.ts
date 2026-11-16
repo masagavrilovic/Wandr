@@ -1,6 +1,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { ChatMessage, ReadState } from './chat.models';
+import { ChatMessage, ReadState, TripUnread } from './chat.models';
 import { Observable } from 'rxjs';
 import { PaginatedResponse } from '../shared/pagination.models';
 
@@ -19,5 +19,9 @@ export class ChatService {
 
   getReadStates(tripId: number): Observable<ReadState[]> {
     return this.http.get<ReadState[]>(`${this.baseUrl}/${tripId}/read`);
+  }
+
+  getUnread(): Observable<TripUnread[]> {
+    return this.http.get<TripUnread[]>(`${this.baseUrl}/unread`);
   }
 }

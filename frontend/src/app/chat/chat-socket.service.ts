@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { Store } from '@ngrx/store';
 import { AuthActions } from '../auth/store/auth.actions';
@@ -7,57 +7,35 @@ import { AuthActions } from '../auth/store/auth.actions';
 @Injectable({ providedIn: 'root' })
 export class ChatSocketService {
   private store = inject(Store);
-  private readonly socket: Socket = io(`http://localhost:3000/chat`, {
+  private readonly socket: Socket = io('http://localhost:3000/chat', {
     autoConnect: false,
     withCredentials: true,
     transports: ['websocket'],
   });
 
-  connect(): Observable<void> {
-    return new Observable<void>((subscriber) => {
-      let hasTriedRefresh = false;
+  private readonly connectedSubject = new BehaviorSubject<boolean>(false);
+  readonly connected$ = this.connectedSubject.asObservable();
+  private hasTriedRefresh = false;
 
-      const onConnect = () => {
-        hasTriedRefresh = false;
-        subscriber.next();
-      };
-
-      const onError = (err: any) => {
-        if (!hasTriedRefresh) {
-          hasTriedRefresh = true;
-          this.store.dispatch(AuthActions.restoreSession());
-          setTimeout(() => {
-            if (!this.socket.connected) {
-              this.socket.connect();
-            }
-          }, 1000);
-        } else {
-          subscriber.error(err);
-        }
-      };
-
-      this.socket.off('connect', onConnect);
-      this.socket.off('connect_error', onError);
-
-      this.socket.on('connect', onConnect);
-      this.socket.on('connect_error', onError);
-
-      if (this.socket.connected) {
-        subscriber.next();
-      } else {
-        this.socket.connect();
-      }
-
-      return () => {
-        this.socket.off('connect', onConnect);
-        this.socket.off('connect_error', onError);
-        this.socket.disconnect();
-      };
+  constructor() {
+    this.socket.on('connect', () => {
+      this.hasTriedRefresh = false;
+      this.connectedSubject.next(true);
+    });
+    this.socket.on('disconnect', () => this.connectedSubject.next(false));
+    this.socket.on('connect_error', () => {
+      if (this.hasTriedRefresh) return;
+      this.hasTriedRefresh = true;
+      this.store.dispatch(AuthActions.restoreSession());
     });
   }
 
-  retry() {
+  connect() {
     if (!this.socket.connected) this.socket.connect();
+  }
+
+  disconnect() {
+    this.socket.disconnect();
   }
 
   on<T>(event: string): Observable<T> {
@@ -84,5 +62,9 @@ export class ChatSocketService {
         }
       });
     });
+  }
+
+  leaveTrip(tripId: number) {
+    this.socket.emit('trip:leave', { tripId });
   }
 }

@@ -14,3 +14,15 @@ export interface ReadState {
   userId: number;
   lastReadMessageId: number;
 }
+
+export interface TripUnread {
+  tripId: number;
+  destination: string;
+  unreadCount: number;
+}
+
+export interface MessageNotificationEvent {
+  tripId: number;
+  destination: string;
+  messageId: number;
+}

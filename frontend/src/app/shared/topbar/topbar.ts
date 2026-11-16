@@ -3,6 +3,7 @@ import { Store } from '@ngrx/store';
 import { RouterLink } from '@angular/router';
 import { selectUserFullName, selectUserInitials } from '../../auth/store/auth.selectors';
 import { AuthActions } from '../../auth/store/auth.actions';
+import { selectTotalUnread, selectUnreadItems } from '../../chat/store/chat.selectors';
 
 @Component({
   selector: 'app-topbar',
@@ -16,6 +17,19 @@ export class Topbar {
   fullName = this.store.selectSignal(selectUserFullName);
   initials = this.store.selectSignal(selectUserInitials);
   isMenuOpen = signal(false);
+
+  unreadItems = this.store.selectSignal(selectUnreadItems);
+  totalUnread = this.store.selectSignal(selectTotalUnread);
+  isNotificationsOpen = signal(false);
+
+  toggleNotifications() {
+    this.isNotificationsOpen.update((v) => !v);
+    this.isMenuOpen.set(false);
+  }
+
+  closeNotifications() {
+    this.isNotificationsOpen.set(false);
+  }
 
   toggleMenu() {
     this.isMenuOpen.update(state => !state);

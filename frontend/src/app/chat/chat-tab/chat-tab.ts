@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { AsyncPipe, DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { BehaviorSubject, EMPTY, Subject, catchError, distinctUntilChanged, exhaustMap, filter, merge, switchMap, take, tap } from 'rxjs';
+import { BehaviorSubject, EMPTY, Subject, catchError, distinctUntilChanged, exhaustMap, filter, finalize, merge, switchMap, take, tap, withLatestFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { ChatService } from '../chat.service';
@@ -12,6 +12,7 @@ import { selectCurrentUserId } from '../../auth/store/auth.selectors';
 import { selectSelectedTripId } from '../../trips/store/trips.selectors';
 import { Sidebar } from '../../trips/components/sidebar/sidebar';
 import { MessageItem } from '../message-item/message-item';
+import { NotificationsActions } from '../store/chat.actions';
 
 @Component({
   imports: [AsyncPipe, FormsModule, PickerComponent, Sidebar, DatePipe, MessageItem],
@@ -51,21 +52,31 @@ export class ChatTab implements OnInit {
           this.error.set(null);
           this.cancelEdit();
         }),
-        switchMap((tripId) =>
-          this.chatSocket.connect().pipe(
+        switchMap((tripId) => {
+          this.store.dispatch(NotificationsActions.chatOpened({ tripId }));
+
+          return this.chatSocket.connected$.pipe(
+            filter(Boolean),
             switchMap(() => this.chatSocket.joinTrip(tripId)),
             switchMap(() => this.api.getMessages(tripId)),
             catchError(() => {
               this.error.set('Could not join the chat');
               return EMPTY;
             }),
-          ),
-        ),
+            finalize(() => {
+              this.chatSocket.leaveTrip(tripId);
+              this.store.dispatch(NotificationsActions.chatClosed({ tripId }));
+            }),
+          );
+        }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((page) => {
         this.list$.next(page.data);
         this.nextCursor = page.nextCursor;
+
+        const last = page.data.at(-1);
+        if (last) this.markRead(last.tripId, last.id);
       });
 
     this.tripId$
@@ -92,8 +103,16 @@ export class ChatTab implements OnInit {
 
     this.chatSocket
       .on<ChatMessage>('message:new')
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((msg) => this.update((list) => [...list, msg]));
+      .pipe(
+        withLatestFrom(this.currentUserId$),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(([msg, currentUserId]) => {
+        this.update((list) => [...list, msg]);
+        if (msg.sender?.id !== currentUserId) {
+          this.markRead(msg.tripId, msg.id);
+        }
+      });
 
     merge(
       this.chatSocket.on<ChatMessage>('message:deleted'),
@@ -112,6 +131,10 @@ export class ChatTab implements OnInit {
 
   private update(fn: (list: ChatMessage[]) => ChatMessage[]) {
     this.list$.next(fn(this.list$.value));
+  }
+
+  private markRead(tripId: number, messageId: number) {
+    this.chatSocket.emit('message:read', { tripId, messageId });
   }
 
   onScroll(event: Event): void {

@@ -6,9 +6,34 @@
     </div>
 
     <div class="flex gap-4 items-center">
-        <button class="text-stone-500 cursor-pointer">
-            <span class="material-symbols-outlined !text-xl">dark_mode</span>
-        </button>
+        <div class="relative">
+            <button (click)="toggleNotifications()" aria-label="Notifications" class="relative flex items-center text-stone-500 cursor-pointer">
+                <span class="material-symbols-outlined !text-xl">notifications</span>
+                @if (totalUnread() > 0) {
+                    <span class="absolute -top-1.5 -right-1.5 min-w-4 h-4 px-1 rounded-full bg-accent text-white text-[10px] leading-4 text-center">
+                        {{ totalUnread() > 99 ? '99+' : totalUnread() }}
+                    </span>
+                }
+            </button>
+
+            @if (isNotificationsOpen()) {
+                <div class="fixed inset-0 z-40" (click)="closeNotifications()"></div>
+                <div class="absolute right-0 mt-2 w-72 bg-background rounded-md shadow-lg border border-stone-200 z-50 py-1">
+                    @for (item of unreadItems(); track item.tripId) {
+                        <a [routerLink]="['/trips', item.tripId, 'chat']" (click)="closeNotifications()"
+                        class="flex items-start gap-2 px-4 py-2.5 text-sm text-main-text hover:bg-stone-100 cursor-pointer">
+                            <span class="material-symbols-outlined !text-lg text-primary mt-0.5">forum</span>
+                            <span>
+                                You have <b>{{ item.count }}</b> new {{ item.count === 1 ? 'message' : 'messages' }}
+                                in <b>{{ item.destination }}</b>
+                            </span>
+                        </a>
+                    } @empty {
+                        <p class="px-4 py-3 text-sm text-sub-text">No new notifications</p>
+                    }
+                </div>
+            }
+        </div>
 
         <div class="relative">
             <div (click)="toggleMenu()" class="flex items-center gap-2 pr-2 cursor-pointer group select-none">

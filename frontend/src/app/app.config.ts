@@ -29,6 +29,8 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { resetOnLogoutMetaReducer } from './shared/store/reset.meta-reducer';
 import { notesReducer } from './notes/store/notes.reducer';
 import { NotesEffect } from './notes/store/notes.effects';
+import { notificationsReducer } from './chat/store/chat.reducer';
+import { NotificationsEffects } from './chat/store/chat.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -47,6 +49,7 @@ export const appConfig: ApplicationConfig = {
         currencies: currenciesReducer,
         summary: summaryReducer,
         notes: notesReducer,
+        notifications: notificationsReducer,
       },
       { metaReducers: [resetOnLogoutMetaReducer] }
     ),
@@ -64,6 +67,7 @@ export const appConfig: ApplicationConfig = {
       CurrencyEffect,
       SummaryEffect,
       NotesEffect,
+      NotificationsEffects,
     ]),
     provideAppInitializer(() => {
       const store = inject(Store);
