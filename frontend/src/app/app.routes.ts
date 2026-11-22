@@ -11,6 +11,7 @@ import { PackingListTab } from './packing-list/packing-list-tab/packing-list-tab
 import { BudgetTab } from './budget/budget-tab/budget-tab';
 import { NotesTab } from './notes/notes-tab/notes-tab';
 import { ChatTab } from './chat/chat-tab/chat-tab';
+import { Profile } from './user/profile/profile';
 
 export const routes: Routes = [
     { path: '', component: LandingPage, canActivate: [guestGuard] },
@@ -31,4 +32,5 @@ export const routes: Routes = [
                 { path: 'chat', component: ChatTab },
             ] 
     },
+    { path: 'profile', component: Profile, canActivate: [authGuard] },
 ];

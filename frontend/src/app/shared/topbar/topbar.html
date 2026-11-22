@@ -44,11 +44,14 @@
             </div>
 
             @if (isMenuOpen()) {
-                <div class="absolute right-0 mt-2 w-28 bg-background rounded-md shadow-lg py-1 border border-stone-200 z-50">
-                <button (click)="logout()" class="px-4 py-2 text-sm text-main-text flex items-center gap-2 cursor-pointer">
-                    <span class="material-symbols-outlined !text-sm text-accent">logout</span>Log out
-                </button>
-            </div>
+                <div class="absolute right-0 mt-2 w-28 bg-background rounded-md text-main-text shadow-lg text-xs py-1 border border-stone-200 z-50">
+                    <button (click)="profile()" type="button" class="w-full px-4 py-2 cursor-pointer flex items-center gap-2 hover:bg-surface-hover">
+                        <span class="material-symbols-outlined !text-base">person</span>Profile
+                    </button>
+                    <button (click)="logout()" class="w-full px-4 py-2 cursor-pointer flex items-center gap-2 hover:bg-surface-hover">
+                        <span class="material-symbols-outlined !text-base text-accent">logout</span>Log out
+                    </button>
+                </div>
             }
       </div>
 

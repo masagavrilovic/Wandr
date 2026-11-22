@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { selectUserFullName, selectUserInitials } from '../../auth/store/auth.selectors';
 import { AuthActions } from '../../auth/store/auth.actions';
 import { selectTotalUnread, selectUnreadItems } from '../../chat/store/chat.selectors';
@@ -13,6 +13,7 @@ import { selectTotalUnread, selectUnreadItems } from '../../chat/store/chat.sele
 })
 export class Topbar {
   private store = inject(Store);
+  private router = inject(Router);
 
   fullName = this.store.selectSignal(selectUserFullName);
   initials = this.store.selectSignal(selectUserInitials);
@@ -38,5 +39,10 @@ export class Topbar {
   logout() {
     this.isMenuOpen.set(false);
     this.store.dispatch(AuthActions.logout());
+  }
+
+  profile() {
+    this.isMenuOpen.set(false);
+    this.router.navigate(['/profile']);
   }
 }

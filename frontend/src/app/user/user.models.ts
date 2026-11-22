@@ -3,3 +3,8 @@ export interface UserSummary {
   firstName: string;
   lastName: string;
 }
+
+export interface UpdateUserPayload {
+  firstName?: string;
+  lastName?: string;
+}
