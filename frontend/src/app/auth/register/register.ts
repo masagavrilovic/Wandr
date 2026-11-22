@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { selectError, selectLoading } from '../store/auth.selectors';
+import { selectRegisterError, selectRegisterLoading } from '../store/auth.selectors';
 import { AuthActions } from '../store/auth.actions';
 import { RouterLink } from '@angular/router';
 
@@ -21,13 +21,13 @@ export class Register {
   private fb = inject(NonNullableFormBuilder);
   private store = inject(Store);
 
-  loading = this.store.selectSignal(selectLoading);
-  error = this.store.selectSignal(selectError);
+  loading = this.store.selectSignal(selectRegisterLoading);
+  error = this.store.selectSignal(selectRegisterError);
 
   form = this.fb.group(
     {
-      firstName: ['', [Validators.required]],
-      lastName: ['', [Validators.required]],
+      firstName: ['', [Validators.required, Validators.minLength(2)]],
+      lastName: ['', [Validators.required, Validators.minLength(2)]],
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(8)]],
       confirmPassword: ['', [Validators.required]],

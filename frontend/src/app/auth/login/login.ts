@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { selectError, selectLoading } from '../store/auth.selectors';
+import { selectLoginError, selectLoginLoading } from '../store/auth.selectors';
 import { AuthActions } from '../store/auth.actions';
 import { RouterLink } from '@angular/router';
 
@@ -15,8 +15,8 @@ export class Login {
   private fb = inject(NonNullableFormBuilder);
   private store = inject(Store);
 
-  loading = this.store.selectSignal(selectLoading);
-  error = this.store.selectSignal(selectError);
+  loading = this.store.selectSignal(selectLoginLoading);
+  error = this.store.selectSignal(selectLoginError);
 
   form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
