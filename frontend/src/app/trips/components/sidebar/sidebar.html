@@ -16,9 +16,7 @@
         @for (m of members; track m.id) {
           <li class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-7 h-7 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-[10px] uppercase shrink-0">
-                {{ m.firstName[0] }}{{ m.lastName[0] }}
-              </div>
+              <app-avatar [imagePath]="m.imagePath" [initials]="m.firstName[0] + m.lastName[0]" [size]="28"/>
               <p class="text-main-text text-sm truncate flex items-center gap-2">
                 {{ m.firstName }} {{ m.lastName }}
                 @if (m.id === currentUserId) {

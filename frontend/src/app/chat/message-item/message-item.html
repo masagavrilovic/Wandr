@@ -5,9 +5,7 @@
   @if (!mine) {
     <div class="w-8 shrink-0">
       @if (!sameSender) {
-        <div class="w-8 h-8 rounded-full bg-primary/15 text-primary flex items-center justify-center font-bold text-xs uppercase">
-          {{ initials }}
-        </div>
+        <app-avatar [imagePath]="this.message.sender?.imagePath" [initials]="initials" [size]="32"/>
       }
     </div>
   }

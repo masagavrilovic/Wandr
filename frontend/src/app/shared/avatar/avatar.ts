@@ -5,27 +5,7 @@ import { ImageUrlPipe } from '../../trips/trips.pipes';
   selector: 'app-avatar',
   standalone: true,
   imports: [ImageUrlPipe],
-  template: `
-    @if (imagePath()) {
-      <img
-        [src]="imagePath()! | imageUrl"
-        [style.width.px]="size()"
-        [style.height.px]="size()"
-        class="rounded-full object-cover shrink-0"
-        alt=""
-      />
-    } @else {
-      <div
-        [style.width.px]="size()"
-        [style.height.px]="size()"
-        [style.fontSize.px]="fontSize()"
-        class="rounded-full bg-primary text-white flex items-center justify-center font-medium select-none shrink-0"
-        aria-hidden="true"
-      >
-        {{ initials() }}
-      </div>
-    }
-  `,
+  templateUrl: './avatar.html'
 })
 export class Avatar {
   imagePath = input<string | null | undefined>(null);

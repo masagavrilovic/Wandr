@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { PackingList, PackingListItem } from '../packing-list.models';
 import { CreateUpdateItem } from '../create-update-item/create-update-item';
+import { Avatar } from '../../shared/avatar/avatar';
 
 @Component({
-  imports: [CreateUpdateItem],
+  imports: [CreateUpdateItem, Avatar],
   selector: 'app-packing-item',
   templateUrl: './packing-item.html',
 })

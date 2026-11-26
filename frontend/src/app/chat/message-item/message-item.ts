@@ -1,9 +1,10 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
 import { ChatMessage } from '../chat.models';
 import { DatePipe } from '@angular/common';
+import { Avatar } from '../../shared/avatar/avatar';
 
 @Component({
-  imports: [DatePipe],
+  imports: [DatePipe, Avatar],
   selector: 'app-message-item',
   templateUrl: './message-item.html',
 })

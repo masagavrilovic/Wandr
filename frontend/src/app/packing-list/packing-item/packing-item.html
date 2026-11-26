@@ -10,7 +10,7 @@
   <span class="text-main-text">{{ item.text }}</span>
   @if (item.assignedTo && item.listType === packingListEnum.SHARED) {
     <span class="inline-flex items-center gap-1.5 rounded-full bg-surface-hover px-2.5 py-1 text-xs text-primary whitespace-nowrap shrink-0 mr-5">
-        <span class="h-1.5 w-1.5 rounded-full bg-primary/60"></span>
+        <app-avatar [imagePath]="item.assignedTo.imagePath" [initials]="item.assignedTo.firstName [0] + item.assignedTo.lastName[0]" [size]="16"/>
         {{ item.assignedTo.firstName + ' ' + item.assignedTo.lastName }}
       </span>
   }

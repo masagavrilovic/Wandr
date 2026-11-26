@@ -4,9 +4,10 @@ import { Store } from '@ngrx/store';
 import { selectCurrentUserId } from '../../../auth/store/auth.selectors';
 import { selectSelectedTrip, selectSelectedTripMembers, selectIsCurrentUserOwner, selectTripDeleting, selectDeleteTripError, selectTripLeaving, selectLeaveTripError } from '../../store/trips.selectors';
 import { DeleteTripActions, LeaveTripActions } from '../../store/trips.actions';
+import { Avatar } from '../../../shared/avatar/avatar';
 
 @Component({
-  imports: [AsyncPipe],
+  imports: [AsyncPipe, Avatar],
   selector: 'app-sidebar',
   templateUrl: './sidebar.html',
 })
