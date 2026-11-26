@@ -7,7 +7,7 @@ import { Repository } from 'typeorm';
 import { TripResponseDto, TripSummaryDto } from './dto/trip-response.dto';
 import { User } from '../user/entities/user.entity';
 import { customAlphabet } from 'nanoid';
-import { deleteImage } from './multer.config';
+import { deleteImage } from '../common/multer.config';
 
 @Injectable()
 export class TripService {

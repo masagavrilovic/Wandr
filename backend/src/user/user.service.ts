@@ -6,6 +6,7 @@ import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { UserResponseDto } from './dto/user-response.dto';
 import * as bcrypt from 'bcrypt';
+import { deleteImage } from '../common/multer.config';
 
 @Injectable()
 export class UsersService {
@@ -40,14 +41,22 @@ export class UsersService {
     return this.usersRepository.findOne({ where: { email } });
   }
 
-  async update(id: number, updateUserDto: UpdateUserDto): Promise<UserResponseDto> {
+  async update(id: number, updateUserDto: UpdateUserDto, imagePath?: string): Promise<UserResponseDto> {
     const user = await this.usersRepository.findOneBy({ id });
     if (!user) throw new NotFoundException('User not found');
 
     if (updateUserDto.firstName !== undefined) user.firstName = updateUserDto.firstName;
     if (updateUserDto.lastName !== undefined) user.lastName = updateUserDto.lastName;
 
+    const oldImage = user.imagePath;
+    if (imagePath) user.imagePath = imagePath;
+    else if (updateUserDto.removeImage) user.imagePath = null;
+
     const savedUser = await this.usersRepository.save(user);
+    if ((imagePath || updateUserDto.removeImage) && oldImage) {
+      await deleteImage(oldImage);
+    }
+    
     return new UserResponseDto(savedUser);
   }
 

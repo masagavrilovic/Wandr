@@ -4,8 +4,8 @@ import { TripService } from './trip.service';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { UpdateTripDto } from './dto/update-trip.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { imageFileFilter, tripImageStorage } from './multer.config';
-import { CleanupUploadOnErrorInterceptor } from './multer.interceptor';
+import { imageFileFilter, tripImageStorage } from '../common/multer.config';
+import { CleanupUploadOnErrorInterceptor } from '../common/multer.interceptor';
 
 const TRIP_IMAGE_URL_PREFIX = '/uploads/trips';
 
