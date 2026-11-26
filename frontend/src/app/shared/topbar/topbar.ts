@@ -1,14 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Router, RouterLink } from '@angular/router';
-import { selectUserFullName, selectUserInitials } from '../../auth/store/auth.selectors';
+import { selectUserFullName, selectUserImagePath, selectUserInitials } from '../../auth/store/auth.selectors';
 import { AuthActions } from '../../auth/store/auth.actions';
 import { selectTotalUnread, selectUnreadItems } from '../../chat/store/chat.selectors';
+import { Avatar } from '../avatar/avatar';
+import { AsyncPipe } from '@angular/common';
 
 @Component({
   selector: 'app-topbar',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, Avatar, AsyncPipe],
   templateUrl: './topbar.html'
 })
 export class Topbar {
@@ -17,6 +19,7 @@ export class Topbar {
 
   fullName = this.store.selectSignal(selectUserFullName);
   initials = this.store.selectSignal(selectUserInitials);
+  imagePath$ = this.store.select(selectUserImagePath);
   isMenuOpen = signal(false);
 
   unreadItems = this.store.selectSignal(selectUnreadItems);

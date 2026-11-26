@@ -15,8 +15,8 @@ export class UserEffects {
   updateProfile$ = createEffect(() =>
     this.actions$.pipe(
       ofType(UserActions.updateProfile),
-      exhaustMap(({ payload }) =>
-        this.userService.update(payload).pipe(
+      exhaustMap(({ payload, image }) =>
+        this.userService.update(payload, image).pipe(
           map((user) => UserActions.updateProfileSuccess({ user })),
           catchError((error: HttpErrorResponse) =>
             of(UserActions.updateProfileFailure({ error: error.message })),

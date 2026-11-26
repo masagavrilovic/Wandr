@@ -19,3 +19,4 @@ export const selectRegisterError = createSelector(selectRegister, (op) => op.err
 export const selectUserFullName = createSelector(selectUser, (user) => user ? `${user.firstName} ${user.lastName}` : '');
 export const selectUserInitials = createSelector(selectUser, (user) => user ? `${user.firstName?.[0] ?? ''}${user.lastName?.[0] ?? ''}`.toUpperCase() : '');
 export const selectCurrentUserId = createSelector(selectUser, (user): number | null => user?.id ?? null);
+export const selectUserImagePath = createSelector(selectUser, (user) => user?.imagePath ?? null);
