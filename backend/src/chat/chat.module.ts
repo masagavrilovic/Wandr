@@ -13,5 +13,6 @@ import { ReadState } from './entities/read-state.entity';
   imports: [TypeOrmModule.forFeature([Message, User, ReadState]), TripModule, JwtModule],
   controllers: [ChatController],
   providers: [ChatService, ChatGateway],
+  exports: [ChatGateway]
 })
 export class ChatModule {}

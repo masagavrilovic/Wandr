@@ -72,6 +72,10 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
     this.server.to(this.userRoom(userId)).emit('notification:read', { tripId });
   }
 
+  emitToTrip(tripId: number, event: string, payload: unknown) {
+    this.server.to(this.room(tripId)).emit(event, payload);
+  }
+
   @SubscribeMessage('trip:join')
   async join(@ConnectedSocket() client: Socket, @MessageBody() dto: ChatRoomDto) {
     const userId: number = client.data.userId;

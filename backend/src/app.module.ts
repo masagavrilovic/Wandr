@@ -15,6 +15,7 @@ import { CurrencyModule } from './currency/currency.module';
 import { BudgetModule } from './budget/budget.module';
 import { NotesModule } from './notes/notes.module';
 import { ChatModule } from './chat/chat.module';
+import { PollModule } from './poll/poll.module';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { ChatModule } from './chat/chat.module';
     BudgetModule,
     NotesModule,
     ChatModule,
+    PollModule,
   ],
   controllers: [AppController],
   providers: [AppService],
