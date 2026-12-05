@@ -1,18 +1,15 @@
 import { Module } from '@nestjs/common';
-import { ChatService } from './chat.service';
-import { ChatController } from './chat.controller';
-import { Message } from './entities/chat.entity';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TripModule } from '../trip/trip.module';
-import { User } from '../user/entities/user.entity';
-import { ChatGateway } from './chat.gateway';
-import { JwtModule } from '@nestjs/jwt';
+import { ChatController } from './chat.controller';
+import { ChatService } from './chat.service';
+import { Message } from './entities/chat.entity';
 import { ReadState } from './entities/read-state.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Message, User, ReadState]), TripModule, JwtModule],
+  imports: [TypeOrmModule.forFeature([Message, ReadState]), TripModule],
   controllers: [ChatController],
-  providers: [ChatService, ChatGateway],
-  exports: [ChatGateway]
+  providers: [ChatService],
+  exports: [ChatService],
 })
 export class ChatModule {}

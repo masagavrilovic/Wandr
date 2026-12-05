@@ -6,7 +6,7 @@ import { Poll } from './entities/poll.entity';
 import { PollVote } from './entities/poll-vote.entity';
 import { TripService } from '../trip/trip.service';
 import { PollResponseDto } from './dto/poll-response.dto';
-import { ChatGateway } from '../chat/chat.gateway';
+import { RealtimeService } from '../common/realtime/realtime.service';
 
 @Injectable()
 export class PollService {
@@ -16,7 +16,7 @@ export class PollService {
     @InjectRepository(PollVote)
     private voteRepository: Repository<PollVote>,
     private tripService: TripService,
-    private chatGateway: ChatGateway,
+    private realtime: RealtimeService,
   ) {}
 
   async create(userId: number, tripId: number, createPollDto: CreatePollDto): Promise<PollResponseDto> {
@@ -32,7 +32,7 @@ export class PollService {
 
     const newPoll = new PollResponseDto(await this.findOne(tripId, saved.id));
 
-    this.chatGateway.emitToTrip(tripId, 'poll:created', newPoll);
+    this.realtime.emitToTrip(tripId, 'poll:created', newPoll);
     return newPoll;
   }
 
@@ -68,7 +68,7 @@ export class PollService {
     await this.voteRepository.upsert({ pollId, optionId, userId }, ['pollId', 'userId']);
 
     const updatedPoll = new PollResponseDto(await this.findOne(tripId, pollId));
-    this.chatGateway.emitToTrip(tripId, 'poll:updated', updatedPoll);
+    this.realtime.emitToTrip(tripId, 'poll:updated', updatedPoll);
 
     return updatedPoll;
   }
@@ -80,7 +80,7 @@ export class PollService {
     await this.voteRepository.delete({ pollId, userId });
 
     const updatedPoll = new PollResponseDto(await this.findOne(tripId, pollId));
-    this.chatGateway.emitToTrip(tripId, 'poll:updated', updatedPoll);
+    this.realtime.emitToTrip(tripId, 'poll:updated', updatedPoll);
 
     return updatedPoll;
   }
@@ -92,6 +92,6 @@ export class PollService {
     if (poll.createdById !== userId) throw new ForbiddenException('Not allowed to delete');
 
     await this.pollRepository.delete(pollId);
-    this.chatGateway.emitToTrip(tripId, 'poll:deleted', { tripId, pollId });
+    this.realtime.emitToTrip(tripId, 'poll:deleted', { tripId, pollId });
   }
 }

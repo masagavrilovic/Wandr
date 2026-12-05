@@ -16,6 +16,8 @@ import { BudgetModule } from './budget/budget.module';
 import { NotesModule } from './notes/notes.module';
 import { ChatModule } from './chat/chat.module';
 import { PollModule } from './poll/poll.module';
+import { RealtimeModule } from './common/realtime/realtime.module';
+import { TripGatewayModule } from './trip/trip-gateway/trip-gateway.module';
 
 @Module({
   imports: [
@@ -51,6 +53,8 @@ import { PollModule } from './poll/poll.module';
     NotesModule,
     ChatModule,
     PollModule,
+    RealtimeModule,
+    TripGatewayModule,
   ],
   controllers: [AppController],
   providers: [AppService],

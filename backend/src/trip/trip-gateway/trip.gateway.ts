@@ -2,40 +2,42 @@ import { UseFilters, UsePipes, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayInit, SubscribeMessage, WebSocketGateway, WebSocketServer } from '@nestjs/websockets';
+import { ConnectedSocket, MessageBody, OnGatewayConnection, OnGatewayInit, SubscribeMessage, WebSocketGateway } from '@nestjs/websockets';
 import { parse } from 'cookie';
 import { Namespace, Socket } from 'socket.io';
 import { Repository } from 'typeorm';
-import { JwtPayload } from '../auth/jwt-payload.interface';
-import { TripService } from '../trip/trip.service';
-import { User } from '../user/entities/user.entity';
-import { UserSummaryDto } from '../user/dto/user-response.dto';
-import { ChatService } from './chat.service';
-import { ChatRoomDto } from './dto/chat-room.dto';
-import { SendMessageDto } from './dto/send-message.dto';
-import { DeleteMessageDto } from './dto/delete-message.dto';
-import { ChatExceptionFilter } from './chat-exception.filter';
-import { UpdateMessageDto } from './dto/update-message.dto';
-import { MarkReadDto } from './dto/mark-read.dto';
+import { RealtimeExceptionFilter } from '../../common/realtime/realtime-exception.filter';
+import { ChatService } from '../../chat/chat.service';
+import { TripService } from '../trip.service';
+import { RealtimeService, tripRoom, userRoom } from '../../common/realtime/realtime.service';
+import { User } from '../../user/entities/user.entity';
+import { JwtPayload } from '../../auth/jwt-payload.interface';
+import { UserSummaryDto } from '../../user/dto/user-response.dto';
+import { TripRoomDto } from '../dto/trip-room.dto';
+import { MarkReadDto } from '../../chat/dto/mark-read.dto';
+import { UpdateMessageDto } from '../../chat/dto/update-message.dto';
+import { DeleteMessageDto } from '../../chat/dto/delete-message.dto';
+import { SendMessageDto } from '../../chat/dto/send-message.dto';
+
 
 @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
-@UseFilters(new ChatExceptionFilter())
+@UseFilters(new RealtimeExceptionFilter())
 @WebSocketGateway({
-  namespace: 'chat',
+  namespace: 'realtime',
   cors: { origin: 'http://localhost:4200', credentials: true },
 })
-export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
-  @WebSocketServer() server: Namespace;
-
+export class TripGateway implements OnGatewayInit, OnGatewayConnection {
   constructor(
     private readonly chatService: ChatService,
     private readonly tripService: TripService,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
+    private readonly realtime: RealtimeService,
     @InjectRepository(User) private readonly usersRepository: Repository<User>,
   ) {}
 
   afterInit(namespace: Namespace) {
+    this.realtime.attach(namespace);
     namespace.use(async (socket, next) => {
       try {
         const token = parse(socket.handshake.headers.cookie ?? '')['access_token'];
@@ -55,38 +57,26 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
       }
     });
   }
-  handleConnection(client: Socket) {
-    void client.join(this.userRoom(client.data.userId));
-  }
 
-  private room(tripId: number) {
-    return `trip:${tripId}`;
-  }
-
-  private userRoom(userId: number) {
-    return `user:${userId}`;
+  async handleConnection(client: Socket) {
+    await client.join(userRoom(client.data.userId));
   }
 
   private emitRead(userId: number, tripId: number, state: unknown) {
-    this.server.to(this.room(tripId)).emit('message:read', state);
-    this.server.to(this.userRoom(userId)).emit('notification:read', { tripId });
-  }
-
-  emitToTrip(tripId: number, event: string, payload: unknown) {
-    this.server.to(this.room(tripId)).emit(event, payload);
+    this.realtime.emitToTrip(tripId, 'message:read', state);
+    this.realtime.emitToUser(userId, 'notification:read', { tripId });
   }
 
   @SubscribeMessage('trip:join')
-  async join(@ConnectedSocket() client: Socket, @MessageBody() dto: ChatRoomDto) {
-    const userId: number = client.data.userId;
-    await this.tripService.ensureTripAccess(dto.tripId, userId);
-    await client.join(this.room(dto.tripId));
+  async join(@ConnectedSocket() client: Socket, @MessageBody() dto: TripRoomDto) {
+    await this.tripService.ensureTripAccess(dto.tripId, client.data.userId);
+    await client.join(tripRoom(dto.tripId));
     return { tripId: dto.tripId };
   }
 
   @SubscribeMessage('trip:leave')
-  async leave(@ConnectedSocket() client: Socket, @MessageBody() dto: ChatRoomDto) {
-    await client.leave(this.room(dto.tripId));
+  async leave(@ConnectedSocket() client: Socket, @MessageBody() dto: TripRoomDto) {
+    await client.leave(tripRoom(dto.tripId));
     return { tripId: dto.tripId };
   }
 
@@ -95,29 +85,25 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
     const userId: number = client.data.userId;
     const message = await this.chatService.create(userId, dto.tripId, { content: dto.content });
 
-    this.server.to(this.room(dto.tripId)).emit('message:new', message);
+    this.realtime.emitToTrip(dto.tripId, 'message:new', message);
 
     const readState = await this.chatService.markRead(userId, dto.tripId, message.id);
     this.emitRead(userId, dto.tripId, readState);
 
     const trip = await this.tripService.ensureTripAccess(dto.tripId, userId);
-    const rooms = trip.members
-      .filter((m) => m.id !== userId)
-      .map((m) => this.userRoom(m.id));
+    const recipientIds = trip.members.filter((m) => m.id !== userId).map((m) => m.id);
 
-    if (rooms.length) {
-      this.server.to(rooms).emit('notification:message', {
-        tripId: dto.tripId,
-        destination: trip.destination,
-        messageId: message.id,
-      });
-    }
+    this.realtime.emitToUsers(recipientIds, 'notification:message', {
+      tripId: dto.tripId,
+      destination: trip.destination,
+      messageId: message.id,
+    });
   }
 
   @SubscribeMessage('message:delete')
   async remove(@ConnectedSocket() client: Socket, @MessageBody() dto: DeleteMessageDto) {
     const message = await this.chatService.remove(client.data.userId, dto.tripId, dto.id);
-    this.server.to(this.room(dto.tripId)).emit('message:deleted', message);
+    this.realtime.emitToTrip(dto.tripId, 'message:deleted', message);
   }
 
   @SubscribeMessage('message:update')
@@ -125,7 +111,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection {
     const message = await this.chatService.update(client.data.userId, dto.tripId, dto.id, {
       content: dto.content,
     });
-    this.server.to(this.room(dto.tripId)).emit('message:updated', message);
+    this.realtime.emitToTrip(dto.tripId, 'message:updated', message);
   }
 
   @SubscribeMessage('message:read')
