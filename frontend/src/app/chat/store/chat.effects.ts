@@ -3,14 +3,14 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, filter, map, merge, of, switchMap, takeUntil, tap } from 'rxjs';
 import { AuthActions } from '../../auth/store/auth.actions';
 import { ChatService } from '../../chat/chat.service';
-import { ChatSocketService } from '../../chat/chat-socket.service';
 import { MessageNotificationEvent } from '../chat.models';
 import { NotificationsActions } from './chat.actions';
+import { SocketService } from '../../shared/realtime/socket.service';
 
 @Injectable()
 export class NotificationsEffects {
   private actions$ = inject(Actions);
-  private socket = inject(ChatSocketService);
+  private socket = inject(SocketService);
   private chatService = inject(ChatService);
 
   connectSocket$ = createEffect(

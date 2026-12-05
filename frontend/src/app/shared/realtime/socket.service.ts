@@ -1,13 +1,13 @@
 import { inject, Injectable } from '@angular/core';
+import { Store } from '@ngrx/store';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
-import { Store } from '@ngrx/store';
-import { AuthActions } from '../auth/store/auth.actions';
+import { AuthActions } from '../../auth/store/auth.actions';
 
 @Injectable({ providedIn: 'root' })
-export class ChatSocketService {
+export class SocketService {
   private store = inject(Store);
-  private readonly socket: Socket = io('http://localhost:3000/chat', {
+  private readonly socket: Socket = io('http://localhost:3000/realtime', {
     autoConnect: false,
     withCredentials: true,
     transports: ['websocket'],

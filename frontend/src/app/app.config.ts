@@ -33,6 +33,8 @@ import { notificationsReducer } from './chat/store/chat.reducer';
 import { NotificationsEffects } from './chat/store/chat.effects';
 import { userReducer } from './user/store/user.reducer';
 import { UserEffects } from './user/store/user.effects';
+import { realtimeReducer } from './shared/realtime/realtime.reducer';
+import { RealtimeEffects } from './shared/realtime/realtime.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -53,6 +55,7 @@ export const appConfig: ApplicationConfig = {
         notes: notesReducer,
         notifications: notificationsReducer,
         user: userReducer,
+        realtime: realtimeReducer,
       },
       { metaReducers: [resetOnLogoutMetaReducer] }
     ),
@@ -72,6 +75,7 @@ export const appConfig: ApplicationConfig = {
       NotesEffect,
       NotificationsEffects,
       UserEffects,
+      RealtimeEffects,
     ]),
     provideAppInitializer(() => {
       const store = inject(Store);
