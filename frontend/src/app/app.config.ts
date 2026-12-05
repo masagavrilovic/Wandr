@@ -35,6 +35,8 @@ import { userReducer } from './user/store/user.reducer';
 import { UserEffects } from './user/store/user.effects';
 import { realtimeReducer } from './shared/realtime/realtime.reducer';
 import { RealtimeEffects } from './shared/realtime/realtime.effects';
+import { pollsReducer } from './polls/store/polls.reducer';
+import { PollsEffects } from './polls/store/polls.effects';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -56,6 +58,7 @@ export const appConfig: ApplicationConfig = {
         notifications: notificationsReducer,
         user: userReducer,
         realtime: realtimeReducer,
+        polls: pollsReducer,
       },
       { metaReducers: [resetOnLogoutMetaReducer] }
     ),
@@ -76,6 +79,7 @@ export const appConfig: ApplicationConfig = {
       NotificationsEffects,
       UserEffects,
       RealtimeEffects,
+      PollsEffects,
     ]),
     provideAppInitializer(() => {
       const store = inject(Store);
