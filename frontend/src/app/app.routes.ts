@@ -12,6 +12,7 @@ import { BudgetTab } from './budget/budget-tab/budget-tab';
 import { NotesTab } from './notes/notes-tab/notes-tab';
 import { ChatTab } from './chat/chat-tab/chat-tab';
 import { Profile } from './user/profile/profile';
+import { PollsTab } from './polls/polls-tab/polls-tab';
 
 export const routes: Routes = [
     { path: '', component: LandingPage, canActivate: [guestGuard] },
@@ -30,6 +31,7 @@ export const routes: Routes = [
                 { path: 'expense-list', component: BudgetTab },
                 { path: 'notes', component: NotesTab },
                 { path: 'chat', component: ChatTab },
+                { path: 'polls', component: PollsTab },
             ] 
     },
     { path: 'profile', component: Profile, canActivate: [authGuard] },
