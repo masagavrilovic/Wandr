@@ -1,7 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { selectSelectedTrip, selectTripDetailPending, selectTripLoadingByIdError, selectTripUpdating, selectUpdateTripError } from '../../store/trips.selectors';
+import { distinctUntilChanged, filter } from 'rxjs';
+import { selectSelectedTrip, selectSelectedTripId, selectTripDetailPending, selectTripLoadingByIdError, selectTripUpdating, selectUpdateTripError } from '../../store/trips.selectors';
 import { UpdateTripActions } from '../../store/trips.actions';
 import { AsyncPipe } from '@angular/common';
 import { Topbar } from '../../../shared/topbar/topbar';
@@ -10,6 +11,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Trip, TripStatus } from '../../trips.models';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RealtimeActions } from '../../../shared/realtime/realtime.actions';
 
 @Component({
   imports: [
@@ -36,6 +38,17 @@ export class TripOverview{
       .subscribe(() => {
         this.closeEditModal();
       });
+
+    this.store
+      .select(selectSelectedTripId)
+      .pipe(
+        filter((id): id is number => id !== null),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((tripId) => this.store.dispatch(RealtimeActions.enter({ tripId })));
+
+    inject(DestroyRef).onDestroy(() => this.store.dispatch(RealtimeActions.leave()));
   }
 
   readonly trip$ = this.store.select(selectSelectedTrip);

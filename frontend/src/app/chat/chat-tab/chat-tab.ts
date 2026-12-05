@@ -7,12 +7,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PickerComponent } from '@ctrl/ngx-emoji-mart';
 import { ChatService } from '../chat.service';
 import { ChatMessage } from '../chat.models';
-import { ChatSocketService } from '../chat-socket.service';
 import { selectCurrentUserId } from '../../auth/store/auth.selectors';
 import { selectSelectedTripId } from '../../trips/store/trips.selectors';
 import { Sidebar } from '../../trips/components/sidebar/sidebar';
 import { MessageItem } from '../message-item/message-item';
 import { NotificationsActions } from '../store/chat.actions';
+import { selectRoomSession } from '../../shared/realtime/realtime.selectors';
+import { SocketService } from '../../shared/realtime/socket.service';
 
 @Component({
   imports: [AsyncPipe, FormsModule, PickerComponent, Sidebar, DatePipe, MessageItem],
@@ -23,7 +24,7 @@ export class ChatTab implements OnInit {
   private store = inject(Store);
   private destroyRef = inject(DestroyRef);
   private api = inject(ChatService);
-  private chatSocket = inject(ChatSocketService);
+  private socket = inject(SocketService);
 
   currentUserId$ = this.store.select(selectCurrentUserId);
   tripId$ = this.store.select(selectSelectedTripId).pipe(
@@ -55,23 +56,23 @@ export class ChatTab implements OnInit {
         switchMap((tripId) => {
           this.store.dispatch(NotificationsActions.chatOpened({ tripId }));
 
-          return this.chatSocket.connected$.pipe(
-            filter(Boolean),
-            switchMap(() => this.chatSocket.joinTrip(tripId)),
-            switchMap(() => this.api.getMessages(tripId)),
-            catchError(() => {
-              this.error.set('Could not join the chat');
-              return EMPTY;
-            }),
-            finalize(() => {
-              this.chatSocket.leaveTrip(tripId);
-              this.store.dispatch(NotificationsActions.chatClosed({ tripId }));
-            }),
+          return this.store.select(selectRoomSession).pipe(
+            filter((session) => session?.tripId === tripId),
+            switchMap(() =>
+              this.api.getMessages(tripId).pipe(
+                catchError(() => {
+                  this.error.set('Could not load messages');
+                  return EMPTY;
+                }),
+              ),
+            ),
+            finalize(() => this.store.dispatch(NotificationsActions.chatClosed({ tripId }))),
           );
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((page) => {
+        this.error.set(null);
         this.list$.next(page.data);
         this.nextCursor = page.nextCursor;
 
@@ -101,7 +102,7 @@ export class ChatTab implements OnInit {
         this.update((list) => [...page.data, ...list]);
       });
 
-    this.chatSocket
+    this.socket
       .on<ChatMessage>('message:new')
       .pipe(
         withLatestFrom(this.currentUserId$),
@@ -115,15 +116,15 @@ export class ChatTab implements OnInit {
       });
 
     merge(
-      this.chatSocket.on<ChatMessage>('message:deleted'),
-      this.chatSocket.on<ChatMessage>('message:updated'),
+      this.socket.on<ChatMessage>('message:deleted'),
+      this.socket.on<ChatMessage>('message:updated'),
     )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((msg) =>
         this.update((list) => list.map((m) => (m.id === msg.id ? msg : m))),
       );
 
-    this.chatSocket
+    this.socket
       .on<{ message: string }>('exception')
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((e) => this.error.set(e.message));
@@ -134,7 +135,7 @@ export class ChatTab implements OnInit {
   }
 
   private markRead(tripId: number, messageId: number) {
-    this.chatSocket.emit('message:read', { tripId, messageId });
+    this.socket.emit('message:read', { tripId, messageId });
   }
 
   onScroll(event: Event): void {
@@ -157,12 +158,12 @@ export class ChatTab implements OnInit {
 
     if (!editing) {
       this.tripId$.pipe(take(1)).subscribe((tripId) => {
-        this.chatSocket.emit('message:send', { tripId, content });
+        this.socket.emit('message:send', { tripId, content });
       });
     } 
     else if (editing.content !== content) {
       this.tripId$.pipe(take(1)).subscribe((tripId) => {
-        this.chatSocket.emit('message:update', { tripId, id: editing.id, content });
+        this.socket.emit('message:update', { tripId, id: editing.id, content });
       });
     }
 
@@ -171,7 +172,7 @@ export class ChatTab implements OnInit {
 
   remove(id: number) {
     this.tripId$.pipe(take(1)).subscribe((tripId) => {
-      this.chatSocket.emit('message:delete', { tripId, id });
+      this.socket.emit('message:delete', { tripId, id });
     });
   }
 
