@@ -8,9 +8,10 @@ import { CreatePackingItemActions, DeletePackingItemActions, UpdatePackingItemAc
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule],
+  imports: [AsyncPipe, ReactiveFormsModule, ConfirmDialog],
   selector: 'app-create-update-item',
   templateUrl: './create-update-item.html',
 })
@@ -37,13 +38,6 @@ export class CreateUpdateItem implements OnInit {
   });
 
   showDeleteModal = signal(false);
-  openDeleteModal(): void {
-    this.showDeleteModal.set(true);
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal.set(false);
-  }
 
   confirmDelete(): void {
     this.store.dispatch(DeletePackingItemActions.deletePackingItem({ id: this.item!.id}));

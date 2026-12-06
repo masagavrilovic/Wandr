@@ -14,9 +14,10 @@ import { AsyncPipe } from '@angular/common';
 import { selectCurrentUserId } from '../../../../auth/store/auth.selectors';
 import { selectSelectedTripBaseCurrency, selectSelectedTripMembers } from '../../../../trips/store/trips.selectors';
 import { selectPaymentUpdating, selectPaymentUpdatingError, selectPaymentCreating, selectPaymentCreatingError } from '../../store/payments.selectors';
+import { ConfirmDialog } from '../../../../shared/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule, ExchangeRateField],
+  imports: [AsyncPipe, ReactiveFormsModule, ExchangeRateField, ConfirmDialog],
   selector: 'app-create-update-payment',
   templateUrl: './create-update-payment.html',
 })
@@ -52,13 +53,6 @@ export class CreateUpdatePayment {
   });
 
   showDeleteModal = signal(false);
-  openDeleteModal(): void {
-    this.showDeleteModal.set(true);
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal.set(false);
-  }
 
   confirmDelete(): void {
     this.store.dispatch(DeletePaymentActions.deletePayment({ id: this.payment!.id }));

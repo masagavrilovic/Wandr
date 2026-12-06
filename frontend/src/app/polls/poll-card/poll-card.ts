@@ -4,10 +4,11 @@ import { PollView } from '../polls.models';
 import { Store } from '@ngrx/store';
 import { Avatar } from '../../shared/avatar/avatar';
 import { PollsPageActions } from '../store/polls.actions';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 @Component({
   standalone: true,
-  imports: [DatePipe, Avatar],
+  imports: [DatePipe, Avatar, ConfirmDialog],
   selector: 'app-poll-card',
   templateUrl: './poll-card.html',
 })
@@ -28,14 +29,6 @@ export class PollCard {
         ? PollsPageActions.removeVote({ pollId })
         : PollsPageActions.vote({ pollId, optionId }),
     );
-  }
-
-  openDeleteModal(): void {
-    this.showDeleteModal.set(true);
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal.set(false);
   }
 
   confirmDelete(): void {

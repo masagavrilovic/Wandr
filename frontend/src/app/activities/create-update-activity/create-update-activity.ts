@@ -10,9 +10,10 @@ import { CreateActivityActions, DeleteActivityActions, UpdateActivityActions } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AsyncPipe } from '@angular/common';
 import { LocationSearch } from '../../photon/location-search/location-search';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule, LocationSearch],
+  imports: [AsyncPipe, ReactiveFormsModule, LocationSearch, ConfirmDialog],
   selector: 'app-create-update-activity',
   templateUrl: './create-update-activity.html',
 })
@@ -41,14 +42,6 @@ export class CreateUpdateActivity implements OnInit {
   });
 
   showDeleteModal = signal(false);
-
-  openDeleteModal(): void {
-    this.showDeleteModal.set(true);
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal.set(false);
-  }
 
   confirmDelete(): void {
     this.store.dispatch(DeleteActivityActions.deleteActivity({ id: this.activity!.id }));

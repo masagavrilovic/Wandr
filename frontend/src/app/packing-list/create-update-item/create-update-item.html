@@ -14,7 +14,7 @@
       @if (isEditMode) {
         <button
         type="button"
-        (click)="openDeleteModal()"
+        (click)="showDeleteModal.set(true)"
         class="hover:text-accent rounded-full cursor-pointer">
         <span class="material-symbols-outlined !text-2xl text-sub-text/50 hover:text-accent">delete</span>
       </button>
@@ -96,3 +96,10 @@
     </form>
   </div>
 </div>
+
+@if (showDeleteModal()) {
+  <app-confirm-dialog
+    message="Are you sure you want to delete this packing item?"
+    (confirmed)="confirmDelete()"
+    (cancelled)="showDeleteModal.set(false)" />
+}

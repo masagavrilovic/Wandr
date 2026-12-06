@@ -14,9 +14,10 @@ import { selectSelectedTripBaseCurrency, selectSelectedTripMembers } from '../..
 import { selectCurrentUserId } from '../../../../auth/store/auth.selectors';
 import { selectAllCurrencies } from '../../../../currency/store/currency.selector';
 import { ExchangeRateField, RateState } from '../../../exchange-rate-field/exchange-rate-field';
+import { ConfirmDialog } from '../../../../shared/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule, ExchangeRateField],
+  imports: [AsyncPipe, ReactiveFormsModule, ExchangeRateField, ConfirmDialog],
   selector: 'app-create-update-expense',
   templateUrl: './create-update-expense.html',
 })
@@ -54,13 +55,6 @@ export class CreateUpdateExpense implements OnInit {
   });
 
   showDeleteModal = signal(false);
-  openDeleteModal(): void {
-    this.showDeleteModal.set(true);
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal.set(false);
-  }
 
   confirmDelete(): void {
     this.store.dispatch(DeleteExpenseActions.deleteExpense({ id: this.expense!.id}));

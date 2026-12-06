@@ -9,9 +9,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { selectCreateNoteError, selectCreatingNote, selectUpdateNoteError, selectUpdatingNote } from '../store/notes.selectors';
 import { AsyncPipe } from '@angular/common';
 import { NgxEditorModule, Editor, Toolbar } from 'ngx-editor';
+import { ConfirmDialog } from '../../shared/confirm-dialog/confirm-dialog';
 
 @Component({
-  imports: [AsyncPipe, ReactiveFormsModule, NgxEditorModule],
+  imports: [AsyncPipe, ReactiveFormsModule, NgxEditorModule, ConfirmDialog],
   selector: 'app-create-update-note',
   templateUrl: './create-update-note.html',
 })
@@ -45,14 +46,6 @@ export class CreateUpdateNote implements OnInit, OnDestroy {
   ];
 
   showDeleteModal = signal(false);
-
-  openDeleteModal(): void {
-    this.showDeleteModal.set(true);
-  }
-
-  closeDeleteModal(): void {
-    this.showDeleteModal.set(false);
-  }
 
   confirmDelete(): void {
     this.store.dispatch(DeleteNoteActions.deleteNote({ id: this.note!.id }));
