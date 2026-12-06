@@ -56,7 +56,6 @@ export const selectTripJoiningError = createSelector(tripsFeature, (state) => st
 export const selectDetailTrip = createSelector(tripsFeature, (state) => state.detailTrip);
 export const selectTripLoadingByIdError = createSelector(tripsFeature, (state) => state.detail.error);
 export const selectTripDetailPending = createSelector(tripsFeature, (state) => state.detail.status === 'idle' || state.detail.status === 'loading');
-export const selectTripNotFound = createSelector(tripsFeature, (state) => state.detailNotFound);
 
 export const selectTripUpdating = createSelector(tripsFeature, (state) => state.update.status === 'loading');
 export const selectUpdateTripError = createSelector(tripsFeature, (state) => state.update.error);

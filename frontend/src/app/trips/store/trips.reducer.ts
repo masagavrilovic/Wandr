@@ -4,7 +4,7 @@ import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { CreateTripActions, DeleteTripActions, JoinTripActions, LeaveTripActions, LoadTripByIdActions, LoadTripsActions, UpdateTripActions } from "./trips.actions";
 import { failedOp, initialOperation, loadingOp, OperationState, successOp } from "../../shared/store/operation-state";
 
-export interface TripsState extends EntityState<Trip> {
+export interface TripsState extends EntityState<TripSummary> {
     list: OperationState;
     create: OperationState;
     join: OperationState;
@@ -14,7 +14,6 @@ export interface TripsState extends EntityState<Trip> {
     leave: OperationState;
 
     detailTrip: Trip | null;
-    detailNotFound: boolean;
 };
 
 export const initialState: TripsState = {
@@ -29,7 +28,6 @@ export const initialState: TripsState = {
     leave: initialOperation,
 
     detailTrip: null,
-    detailNotFound: false,
 };
 
 export const adapter: EntityAdapter<TripSummary> = createEntityAdapter<TripSummary>({
@@ -94,21 +92,18 @@ export const tripsReducer = createReducer(
     on(LoadTripByIdActions.loadTripById, (state, { id }) => ({
         ...state,
         detail: loadingOp(),
-        detailNotFound: false,
         detailTrip: state.detailTrip?.id === id ? state.detailTrip : null
     })),
     on(LoadTripByIdActions.loadTripByIdSuccess, (state, { trip }) =>
         adapter.upsertOne(toTripSummary(trip), {
             ...state,
             detail: successOp(),
-            detailNotFound: false,
             detailTrip: trip
         })
     ),
     on(LoadTripByIdActions.loadTripByIdFailure, (state, { error }) => ({
         ...state,
         detail: failedOp(error),
-        detailNotFound: true,
         detailTrip: null
     })),
     on(UpdateTripActions.updateTrip, (state) => ({

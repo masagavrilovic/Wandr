@@ -44,7 +44,7 @@ export class TripsEffect {
     navigateAfterCreate$ = createEffect(() =>
         this.actions$.pipe(
             ofType(CreateTripActions.createTripSuccess),
-            tap(() => this.router.navigate(['/dashboard']))
+            tap(({ trip }) => this.router.navigate(['/trips', trip.id]))
         ),
         { dispatch: false }
     );
