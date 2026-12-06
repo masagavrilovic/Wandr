@@ -1,7 +1,6 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { Trip } from '../trip/entities/trip.entity';
+import { LessThan, Repository } from 'typeorm';
 import { TripService } from '../trip/trip.service';
 import { UserSummaryDto } from '../user/dto/user-response.dto';
 import { CreatePollDto } from './dto/create-poll.dto';
@@ -11,6 +10,8 @@ import { PollOption } from './entities/poll-option.entity';
 import { PollVote } from './entities/poll-vote.entity';
 import { Poll } from './entities/poll.entity';
 import { RealtimeService } from '../common/realtime/realtime.service';
+import { PaginatedResponseDto } from '../common/dto/paginated-response.dto';
+import { CursorPaginationQueryDto } from '../common/dto/cursor-pagination.dto';
 
 export const POLL_EVENTS = {
   created: 'poll:created',
@@ -46,22 +47,34 @@ export class PollService {
     return poll;
   }
 
-  async findAll(userId: number, tripId: number): Promise<PollResponseDto[]> {
+  async findAll(userId: number, tripId: number, query: CursorPaginationQueryDto): Promise<PaginatedResponseDto<PollResponseDto>> {
     await this.tripService.ensureTripAccess(tripId, userId);
 
+    const { limit = 10, cursor } = query;
+
     const polls = await this.pollRepository.find({
-      where: { tripId },
+      where: {
+        tripId,
+        ...(cursor ? { id: LessThan(cursor) } : {}),
+      },
       relations: { createdBy: true, options: { votes: { user: true } } },
-      order: { createdAt: 'DESC' },
+      order: { id: 'DESC' },
+      take: limit + 1,
     });
 
-    return polls.map((poll) => new PollResponseDto(poll));
+    const hasNextPage = polls.length > limit;
+    if (hasNextPage) polls.pop();
+
+    const nextCursor = hasNextPage && polls.length > 0 ? polls[polls.length - 1].id : null;
+
+    const data = polls.map((poll) => new PollResponseDto(poll));
+    return new PaginatedResponseDto(data, nextCursor, hasNextPage);
   }
 
   async vote(userId: number, tripId: number, pollId: number, optionId: number): Promise<PollVotedDto> {
     const trip = await this.tripService.ensureTripAccess(tripId, userId);
-    const exists = await this.optionRepository.exists({ where: { id: optionId, pollId } });
-    if (!exists) throw new BadRequestException('Invalid option');
+    const exists = await this.optionRepository.exists({ where: { id: optionId, pollId, poll: { tripId } } });
+    if (!exists) throw new NotFoundException('Invalid option');
 
     await this.voteRepository.upsert({ pollId, optionId, userId }, ['pollId', 'userId']);
     const event = new PollVotedDto(tripId, pollId, optionId, new UserSummaryDto(trip.members.find((m) => m.id === userId)!));
@@ -72,7 +85,8 @@ export class PollService {
 
   async removeVote(userId: number, tripId: number, pollId: number): Promise<PollVoteRemovedDto> {
     await this.tripService.ensureTripAccess(tripId, userId);
-    await this.findOne(tripId, pollId);
+    const exists = await this.pollRepository.exists({ where: { id: pollId, tripId } });
+    if (!exists) throw new NotFoundException('Poll not found');
 
     await this.voteRepository.delete({ pollId, userId });
 

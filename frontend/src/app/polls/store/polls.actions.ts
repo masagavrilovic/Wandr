@@ -1,5 +1,6 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 import { CreatePollPayload, Poll, PollDeletedEvent, PollVotedEvent, PollVoteRemovedEvent } from '../polls.models';
+import { PaginatedResponse } from '../../shared/pagination.models';
 
 export const PollsPageActions = createActionGroup({
   source: 'Polls Page',
@@ -10,14 +11,17 @@ export const PollsPageActions = createActionGroup({
     'Remove': props<{ pollId: number }>(),
     'Clear Create Error': emptyProps(),
     'Clear Action Error': emptyProps(),
+    'Load More': emptyProps(),
   },
 });
 
 export const PollsApiActions = createActionGroup({
   source: 'Polls API',
   events: {
-    'Load Success': props<{ polls: Poll[] }>(),
+    'Load Success': props<{ response: PaginatedResponse<Poll> }>(),
     'Load Failure': props<{ error: string }>(),
+    'Load More Success': props<{ response: PaginatedResponse<Poll>; tripId: number }>(),
+    'Load More Failure': props<{ error: string }>(),
     'Create Success': props<{ poll: Poll }>(),
     'Create Failure': props<{ error: string }>(),
     'Vote Success': props<{ event: PollVotedEvent }>(),

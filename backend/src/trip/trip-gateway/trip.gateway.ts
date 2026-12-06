@@ -18,6 +18,7 @@ import { MarkReadDto } from '../../chat/dto/mark-read.dto';
 import { UpdateMessageDto } from '../../chat/dto/update-message.dto';
 import { DeleteMessageDto } from '../../chat/dto/delete-message.dto';
 import { SendMessageDto } from '../../chat/dto/send-message.dto';
+import { ReadStateResponseDto } from '../../chat/dto/read-state-response.dto';
 
 
 @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }))
@@ -50,7 +51,6 @@ export class TripGateway implements OnGatewayInit, OnGatewayConnection {
         if (!user) throw new Error('no user');
 
         socket.data.userId = user.id;
-        socket.data.user = new UserSummaryDto(user);
         next();
       } catch {
         next(new Error('Unauthorized'));
@@ -62,7 +62,7 @@ export class TripGateway implements OnGatewayInit, OnGatewayConnection {
     await client.join(userRoom(client.data.userId));
   }
 
-  private emitRead(userId: number, tripId: number, state: unknown) {
+  private emitRead(userId: number, tripId: number, state: ReadStateResponseDto) {
     this.realtime.emitToTrip(tripId, 'message:read', state);
     this.realtime.emitToUser(userId, 'notification:read', { tripId });
   }

@@ -8,19 +8,27 @@ import { UserSummary } from '../../user/user.models';
 
 export interface PollsState extends EntityState<Poll> {
   tripId: number | null;
+  nextCursor: number | null;
+  hasNextPage: boolean;
+
   load: OperationState;
+  more: OperationState;
   create: OperationState;
   actionError: string | null;
   pendingPollIds: number[];
 }
 
 export const adapter: EntityAdapter<Poll> = createEntityAdapter<Poll>({
-  sortComparer: (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+  sortComparer: (a, b) => b.id - a.id
 });
 
 export const initialState: PollsState = adapter.getInitialState({
   tripId: null,
+  nextCursor: null,
+  hasNextPage: false,
+
   load: initialOperation,
+  more: initialOperation,
   create: initialOperation,
   actionError: null,
   pendingPollIds: [],
@@ -87,13 +95,33 @@ export const pollsReducer = createReducer(
   on(RealtimeActions.enter, (_, { tripId }) => ({ ...initialState, tripId, load: loadingOp() })),
   on(RealtimeActions.leave, () => initialState),
 
-  on(PollsApiActions.loadSuccess, (state, { polls }) =>
-    adapter.setAll(polls, { ...state, load: successOp() }),
+  on(PollsApiActions.loadSuccess, (state, { response }) =>
+    adapter.setAll(response.data, {
+      ...state,
+      nextCursor: response.nextCursor,
+      hasNextPage: response.hasNextPage,
+      load: successOp(),
+      more: initialOperation,
+    }),
   ),
   on(PollsApiActions.loadFailure, (state, { error }) =>
-    state.load.status === 'success' ? state : { ...state, load: failedOp(error) },
+    state.load.status === 'success'
+      ? { ...state, more: initialOperation }
+      : { ...state, load: failedOp(error) },
   ),
 
+  on(PollsPageActions.loadMore, (state) => ({ ...state, more: loadingOp() })),
+  on(PollsApiActions.loadMoreSuccess, (state, { response, tripId }) =>
+    state.tripId !== tripId
+      ? state
+      : adapter.upsertMany(response.data, {
+          ...state,
+          nextCursor: response.nextCursor,
+          hasNextPage: response.hasNextPage,
+          more: successOp(),
+        }),
+  ),
+  on(PollsApiActions.loadMoreFailure, (state, { error }) => ({ ...state, more: failedOp(error) })),
   on(PollsPageActions.create, (state) => ({ ...state, create: loadingOp() })),
   on(PollsApiActions.createSuccess, (state, { poll }) => ({
     ...applyCreated(state, poll),

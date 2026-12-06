@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Body, Param, Delete, UseGuards, ParseIntPipe, Req, Put } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, UseGuards, ParseIntPipe, Req, Put, Query } from '@nestjs/common';
 import { PollService } from './poll.service';
 import { CreatePollDto } from './dto/create-poll.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { VoteDto } from './dto/vote.dto';
+import { CursorPaginationQueryDto } from '../common/dto/cursor-pagination.dto';
 
 @UseGuards(JwtAuthGuard)
 @Controller('poll')
@@ -25,10 +26,10 @@ export class PollController {
   }
 
   @Get('/:tripId')
-  findAll(@Req() req: any, @Param('tripId', ParseIntPipe) tripId: number) {
-    return this.pollService.findAll(req.user.id, tripId);
+  findAll(@Req() req: any, @Param('tripId', ParseIntPipe) tripId: number, @Query() query: CursorPaginationQueryDto) {
+    return this.pollService.findAll(req.user.id, tripId, query);
   }
-
+  
   @Delete('/:tripId/:id')
   remove(@Req() req: any, @Param('tripId', ParseIntPipe) tripId: number, @Param('id', ParseIntPipe) id: number) {
     return this.pollService.remove(req.user.id, tripId, id);

@@ -17,6 +17,17 @@ export const selectPollCreateError = createSelector(pollsFeature, (state) => sta
 export const selectPollsActionError = createSelector(pollsFeature, (state) => state.actionError);
 export const selectPendingPollIds = createSelector(pollsFeature, (state) => state.pendingPollIds);
 
+export const selectPollsFetchContext = createSelector(pollsFeature, (state) => ({
+  tripId: state.tripId,
+  nextCursor: state.nextCursor,
+}));
+export const selectPollsMoreLoading = createSelector(pollsFeature, (state) => state.more.status === 'loading');
+export const selectPollsMoreError = createSelector(pollsFeature, (state) => state.more.error);
+export const selectCanLoadMorePolls = createSelector(
+  pollsFeature,
+  (state) => state.hasNextPage && state.load.status !== 'loading' && state.more.status !== 'loading',
+);
+
 const toPollView = (poll: Poll, userId: number | null, pendingIds: number[]): PollView => {
   const totalVotes = poll.options.reduce((sum, option) => sum + option.voters.length, 0);
   const topVotes = Math.max(0, ...poll.options.map((option) => option.voters.length));

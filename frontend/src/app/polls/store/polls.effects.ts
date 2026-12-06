@@ -1,11 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, concatMap, exhaustMap, filter, map, merge, of, switchMap, takeUntil, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, EMPTY, exhaustMap, filter, map, merge, of, switchMap, takeUntil, withLatestFrom } from 'rxjs';
 import { Poll, POLL_EVENTS, PollDeletedEvent, PollVotedEvent, PollVoteRemovedEvent } from '../polls.models';
 import { PollsService } from '../polls.service';
 import { PollsApiActions, PollsPageActions, PollsSocketActions } from './polls.actions';
-import { selectPollsTripId } from './polls.selectors';
+import { selectPollsFetchContext, selectPollsTripId } from './polls.selectors';
 import { RealtimeActions } from '../../shared/realtime/realtime.actions';
 import { SocketService } from '../../shared/realtime/socket.service';
 import { extractErrorMessage } from '../../shared/store/http-error';
@@ -28,11 +28,27 @@ export class PollsEffects {
       ofType(RealtimeActions.enter, RealtimeActions.joined),
       switchMap(({ tripId }) =>
         this.service.getAll(tripId).pipe(
-          map((polls) => PollsApiActions.loadSuccess({ polls })),
+          map((response) => PollsApiActions.loadSuccess({ response })),
           catchError((error) => of(PollsApiActions.loadFailure({ error: extractErrorMessage(error) }))),
           takeUntil(this.left$),
         ),
       ),
+    ),
+  );
+
+  loadMore$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PollsPageActions.loadMore),
+      withLatestFrom(this.store.select(selectPollsFetchContext)),
+      exhaustMap(([, { tripId, nextCursor }]) => {
+        if (tripId === null || nextCursor === null) return EMPTY;
+
+        return this.service.getAll(tripId, 10, nextCursor).pipe(
+          map((response) => PollsApiActions.loadMoreSuccess({ response, tripId })),
+          catchError((error) => of(PollsApiActions.loadMoreFailure({ error: extractErrorMessage(error) }))),
+          takeUntil(this.actions$.pipe(ofType(RealtimeActions.enter, RealtimeActions.joined, RealtimeActions.leave))),
+        );
+      }),
     ),
   );
 
