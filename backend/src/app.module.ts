@@ -34,7 +34,7 @@ import { TripGatewayModule } from './trip/trip-gateway/trip-gateway.module';
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         host: 'localhost',
-        port: 5432,
+        port: 5433,
         username: configService.get<string>('DB_USER'),
         password: configService.get<string>('DB_PASSWORD'),
         database: configService.get<string>('DB_NAME'),

@@ -5,6 +5,7 @@ import { AuthActions } from "./auth.actions";
 import { catchError, exhaustMap, map, of, switchMap, tap } from "rxjs";
 import { Router } from "@angular/router";
 import { HttpErrorResponse } from "@angular/common/http";
+import { extractErrorMessage } from "../../shared/store/http-error";
 
 @Injectable()
 export class AuthEffects {
@@ -19,7 +20,7 @@ export class AuthEffects {
                 this.authService.login(credentials).pipe(
                     switchMap(() => this.authService.me()),
                     map((user) => AuthActions.loginSuccess({ user })),
-                    catchError((error: HttpErrorResponse) => of(AuthActions.loginFailure({ error: error.message }))),
+                    catchError((error: HttpErrorResponse) => of(AuthActions.loginFailure({ error: extractErrorMessage(error) }))),
                 )
             )
         )
@@ -31,7 +32,7 @@ export class AuthEffects {
             exhaustMap(({ data }) => 
                 this.authService.register(data).pipe(
                     map((user) => AuthActions.registerSuccess({ user })),
-                    catchError((error: HttpErrorResponse) => of(AuthActions.registerFailure({ error: error.message }))),
+                    catchError((error: HttpErrorResponse) => of(AuthActions.registerFailure({ error: extractErrorMessage(error) }))),
                 )
             )
         )
