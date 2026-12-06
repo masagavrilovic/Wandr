@@ -10,9 +10,9 @@ export enum TripStatus {
 export interface TripSummary {
     id: number;
     destination: string;
-    startDate: Date;
-    endDate: Date;
-    imagePath?: string;
+    startDate: string;
+    endDate: string;
+    imagePath: string | null;
     status: TripStatus;
 }
 

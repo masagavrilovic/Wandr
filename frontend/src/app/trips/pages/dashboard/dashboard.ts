@@ -15,7 +15,6 @@ import { Topbar } from '../../../shared/topbar/topbar';
   selector: 'app-dashboard',
   imports: [AsyncPipe, TripCardList, RouterLink, ReactiveFormsModule, Topbar],
   templateUrl: './dashboard.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dashboard implements OnInit {
   private readonly store = inject(Store);
@@ -30,7 +29,7 @@ export class Dashboard implements OnInit {
   readonly joinForm = new FormGroup({
     inviteCode: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(7), Validators.maxLength(7)],
+      validators: [Validators.required],
     }),
   });
   readonly inviteCode = this.joinForm.controls.inviteCode;

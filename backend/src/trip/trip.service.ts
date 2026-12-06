@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { CreateTripDto } from './dto/create-trip.dto';
 import { UpdateTripDto } from './dto/update-trip.dto';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -20,7 +20,7 @@ export class TripService {
 
   private validateDates(startDate: string | Date, endDate: string | Date) {
     if (new Date(startDate) > new Date(endDate)) {
-      throw new BadRequestException('Start date must be before end date');
+      throw new BadRequestException('End date cannot be before start date');
     }
   }
 
@@ -31,7 +31,7 @@ export class TripService {
       const exists = await this.tripsRepository.findOneBy({ inviteCode: code });
       if (!exists) return code;
     }
-    throw new Error('Failed to generate unique invite code after multiple attempts');
+    throw new InternalServerErrorException('Failed to generate unique invite code after multiple attempts');
   }
 
   async ensureTripAccess(tripId: number, userId: number): Promise<Trip> {
@@ -59,8 +59,6 @@ export class TripService {
 
     const newTrip = this.tripsRepository.create({
       ...createTripDto,
-      startDate: new Date(createTripDto.startDate),
-      endDate: new Date(createTripDto.endDate),
       ownerId,
       owner,
       members: [owner],
@@ -91,8 +89,8 @@ export class TripService {
 
     const { startDate, endDate, removeImage, ...rest } = dto;
 
-    const newStart = startDate ? new Date(startDate) : trip.startDate;
-    const newEnd = endDate ? new Date(endDate) : trip.endDate;
+    const newStart = startDate ?? trip.startDate;
+    const newEnd = endDate ?? trip.endDate;
     this.validateDates(newStart, newEnd);
 
     Object.assign(trip, rest);

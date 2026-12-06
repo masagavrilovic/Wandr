@@ -28,7 +28,7 @@ export class TripBadgeColorPipe implements PipeTransform {
   standalone: true,
 })
 export class DateRangePipe implements PipeTransform {
-  private readonly opts: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+  private readonly opts: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' };
 
   transform(startDate: string | Date, endDate: string | Date): string {
     if (!startDate || !endDate) return '';
@@ -47,7 +47,6 @@ export class DateRangePipe implements PipeTransform {
 export class ImageUrlPipe implements PipeTransform {
   transform(path: string | null | undefined): string | null {
     if (!path) return null;
-    if (path.startsWith('http')) return path;
     return `http://localhost:3000${path}`;
   }
 }

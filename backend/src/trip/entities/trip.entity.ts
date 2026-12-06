@@ -18,11 +18,11 @@ export class Trip {
     @Column()
     destination: string;
 
-    @Column()
-    startDate: Date;
+    @Column({ type: 'date'})
+    startDate: string;
 
-    @Column()
-    endDate: Date;
+    @Column({ type: 'date'})
+    endDate: string;
 
     @Column({ type: 'varchar', nullable: true})
     imagePath?: string | null;
