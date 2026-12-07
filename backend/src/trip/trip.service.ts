@@ -2,12 +2,18 @@ import { BadRequestException, ForbiddenException, Injectable, InternalServerErro
 import { CreateTripDto } from './dto/create-trip.dto';
 import { UpdateTripDto } from './dto/update-trip.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Trip } from './entities/trip.entity';
-import { Repository } from 'typeorm';
+import { Trip, TripStatus } from './entities/trip.entity';
+import { In, Repository } from 'typeorm';
 import { TripResponseDto, TripSummaryDto } from './dto/trip-response.dto';
 import { User } from '../user/entities/user.entity';
 import { customAlphabet } from 'nanoid';
 import { deleteImage } from '../common/multer.config';
+import { FindTripsQueryDto, TripGroup } from './dto/find-trip.dto';
+
+const GROUP_STATUSES: Record<TripGroup, TripStatus[]> = {
+  [TripGroup.ACTIVE]: [TripStatus.PLANNING, TripStatus.ONGOING],
+  [TripGroup.ARCHIVED]: [TripStatus.FINISHED, TripStatus.CANCELED],
+};
 
 @Injectable()
 export class TripService {
@@ -70,10 +76,15 @@ export class TripService {
     return new TripResponseDto(savedTrip);
   }
 
-  async findAllForUser(userId: number): Promise<TripSummaryDto[]> {
+  async findAllForUser(userId: number, query: FindTripsQueryDto): Promise<TripSummaryDto[]> {
+    const { group } = query;
+
     const trips = await this.tripsRepository.find({
-      where: { members: { id: userId }},
-      select: { id: true, destination: true, startDate: true, endDate: true, status: true, imagePath: true }
+      where: {
+        members: { id: userId },
+        ...(group ? { status: In(GROUP_STATUSES[group]) } : {}),
+      },
+      select: { id: true, destination: true, startDate: true, endDate: true, status: true, imagePath: true },
     });
 
     return trips.map((trip) => new TripSummaryDto(trip));

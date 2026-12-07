@@ -132,7 +132,7 @@ export class ChatService {
   }
 
   async getUnread(userId: number): Promise<UnreadTripDto[]> {
-    const trips = await this.tripService.findAllForUser(userId);
+    const trips = await this.tripService.findAllForUser(userId, {});
     if (!trips.length) return [];
 
     const readStates = await this.readStateRepository.find({ where: { userId } });

@@ -1,13 +1,13 @@
 import { inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { TripsService } from "../trips.service";
-import { CreateTripActions, DeleteTripActions, JoinTripActions, LeaveTripActions, LoadTripByIdActions, LoadTripsActions, UpdateTripActions } from "./trips.actions";
-import { catchError, exhaustMap, filter, map, of, switchMap, tap } from "rxjs";
+import { ArchiveActions, CreateTripActions, DeleteTripActions, JoinTripActions, LeaveTripActions, LoadTripByIdActions, LoadTripsActions, UpdateTripActions } from "./trips.actions";
+import { catchError, exhaustMap, filter, groupBy, map, mergeMap, of, switchMap, tap, withLatestFrom } from "rxjs";
 import { TripSummary } from "../trips.models";
 import { Router } from "@angular/router";
 import { Store } from "@ngrx/store";
 import { extractErrorMessage } from "../../shared/store/http-error";
-import { selectSelectedTripId } from "./trips.selectors";
+import { selectArchivedLoadStatus, selectSelectedTripId } from "./trips.selectors";
 
 @Injectable()
 export class TripsEffect {
@@ -16,16 +16,29 @@ export class TripsEffect {
     private readonly router = inject(Router);
     private readonly store = inject(Store);
 
-    loadTrips$ = createEffect(() => 
+    loadTrips$ = createEffect(() =>
         this.actions$.pipe(
             ofType(LoadTripsActions.loadTrips),
-            switchMap(() => 
-                this.tripsService.getAll().pipe(
-                    map((trips: TripSummary[]) => LoadTripsActions.loadTripsSuccess({ trips })),
-                    catchError((error) => of(LoadTripsActions.loadTripsFailure({ error: extractErrorMessage(error) })))
+            groupBy(({ group }) => group),
+            mergeMap((group$) =>
+                group$.pipe(
+                    switchMap(({ group }) =>
+                        this.tripsService.getAll(group).pipe(
+                            map((trips: TripSummary[]) => LoadTripsActions.loadTripsSuccess({ trips, group })),
+                            catchError((error) => of(LoadTripsActions.loadTripsFailure({ group, error: extractErrorMessage(error) })))
+                        )
+                    )
                 )
             )
+        )
+    );
 
+    loadArchivedOnOpen$ = createEffect(() =>
+        this.actions$.pipe(
+            ofType(ArchiveActions.opened),
+            withLatestFrom(this.store.select(selectArchivedLoadStatus)),
+            filter(([, status]) => status === 'idle' || status === 'error'),
+            map(() => LoadTripsActions.loadTrips({ group: 'archived' }))
         )
     );
 

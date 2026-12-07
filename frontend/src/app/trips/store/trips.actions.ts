@@ -1,12 +1,19 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { CreateTripPayload, Trip, TripSummary, UpdateTripPayload } from '../trips.models';
+import { CreateTripPayload, Trip, TripGroup, TripSummary, UpdateTripPayload } from '../trips.models';
 
 export const LoadTripsActions = createActionGroup({
   source: 'Trips',
   events: {
-    'Load Trips': emptyProps(),
-    'Load Trips Success': props<{ trips: TripSummary[] }>(),
-    'Load Trips Failure': props<{ error: string }>(),
+    'Load Trips': props<{ group: TripGroup }>(),
+    'Load Trips Success': props<{ trips: TripSummary[]; group: TripGroup }>(),
+    'Load Trips Failure': props<{ group: TripGroup; error: string }>(),
+  },
+});
+
+export const ArchiveActions = createActionGroup({
+  source: 'Archived Trips',
+  events: {
+    'Opened': emptyProps(),
   },
 });
 

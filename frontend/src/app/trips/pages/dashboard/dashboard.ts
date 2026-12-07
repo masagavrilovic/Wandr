@@ -8,7 +8,7 @@ import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { TripCardList } from '../../components/trip-card-list/trip-card-list';
 import { JoinTripActions, LoadTripsActions } from '../../store/trips.actions';
-import { selectTripJoining, selectTripJoiningError, selectTripsTotal } from '../../store/trips.selectors';
+import { selectTripJoining, selectTripJoiningError, selectActiveTripsCount } from '../../store/trips.selectors';
 import { Topbar } from '../../../shared/topbar/topbar';
 
 @Component({
@@ -20,7 +20,7 @@ export class Dashboard implements OnInit {
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
 
-  readonly tripsCount$: Observable<number> = this.store.select(selectTripsTotal);
+  readonly tripsCount$: Observable<number> = this.store.select(selectActiveTripsCount);
   readonly isJoining$: Observable<boolean> = this.store.select(selectTripJoining);
   readonly joiningError$: Observable<string | null> = this.store.select(selectTripJoiningError);
 
@@ -41,7 +41,7 @@ export class Dashboard implements OnInit {
   }
 
   ngOnInit(): void {
-    this.store.dispatch(LoadTripsActions.loadTrips());
+    this.store.dispatch(LoadTripsActions.loadTrips({ group: 'active' }));
   }
 
   openJoinModal(): void {

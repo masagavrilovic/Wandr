@@ -7,6 +7,11 @@ export enum TripStatus {
     CANCELED = 'Canceled',
 }
 
+export type TripGroup = 'active' | 'archived';
+
+export const tripGroupOf = (status: TripStatus): TripGroup =>
+    status === TripStatus.FINISHED || status === TripStatus.CANCELED ? 'archived' : 'active';
+
 export interface TripSummary {
     id: number;
     destination: string;

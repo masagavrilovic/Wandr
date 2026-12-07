@@ -13,18 +13,20 @@ export const selectTripEntities = selectEntities;
 export const selectTripIds = selectIds;
 export const selectTripsTotal = selectTotal;
 
-export const selectTripsLoading = createSelector(tripsFeature, (state) => state.list.status === 'loading');
-export const selectTripsError = createSelector(tripsFeature, (state) => state.list.error);
-export const selectTripsInitialLoading = createSelector(
-  selectTripsLoading,
-  selectTripsTotal,
-  (loading, total) => loading && total === 0
-);
+export const selectTripsLoading = createSelector(tripsFeature, (state) => state.lists.active.status === 'loading');
+export const selectTripsError = createSelector(tripsFeature, (state) => state.lists.active.error);
+
+export const selectArchivedLoadStatus = createSelector(tripsFeature, (state) => state.lists.archived.status);
+export const selectArchivedLoading = createSelector(tripsFeature, (state) => state.lists.archived.status === 'loading');
+export const selectArchivedError = createSelector(tripsFeature, (state) => state.lists.archived.error);
+export const selectArchivedLoaded = createSelector(tripsFeature, (state) => state.lists.archived.status === 'success');
 
 export const selectActiveTrips = createSelector(
   selectAllTrips,
   (trips) => trips.filter(trip => trip.status === TripStatus.PLANNING || trip.status === TripStatus.ONGOING)
 );
+
+export const selectActiveTripsCount = createSelector(selectActiveTrips, (trips) => trips.length);
 
 export const selectArchivedTrips = createSelector(
   selectAllTrips,

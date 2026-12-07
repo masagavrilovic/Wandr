@@ -1,9 +1,11 @@
+@let tripsCount = tripsCount$ | async;
+
 <div class="min-h-screen bg-background">
   <app-topbar></app-topbar>
   <div class="flex items-center justify-between flex-wrap gap-4 px-5 py-7">
     <div>
       <h2 class="text-xl font-bold text-stone-900">Your trips</h2>
-      <p class="mt-1 text-sm text-stone-400">{{ tripsCount$ | async }} trips total</p>
+      <p class="mt-1 text-sm text-stone-400">{{ tripsCount }} active {{ tripsCount! > 1 ? 'trips' : 'trip' }}</p>
     </div>
     <div class="flex items-center gap-3">
       <button type="button" (click)="openJoinModal()"

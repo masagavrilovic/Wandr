@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Req, UseInterceptors, UploadedFile, BadRequestException, HttpStatus, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Req, UseInterceptors, UploadedFile, BadRequestException, HttpStatus, HttpCode, Query } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { TripService } from './trip.service';
 import { CreateTripDto } from './dto/create-trip.dto';
@@ -6,6 +6,7 @@ import { UpdateTripDto } from './dto/update-trip.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { imageFileFilter, tripImageStorage } from '../common/multer.config';
 import { CleanupUploadOnErrorInterceptor } from '../common/multer.interceptor';
+import { FindTripsQueryDto } from './dto/find-trip.dto';
 
 const TRIP_IMAGE_URL_PREFIX = '/uploads/trips';
 
@@ -45,8 +46,8 @@ export class TripController {
   }
 
   @Get()
-  findAllForUser(@Req() req: any) {
-    return this.tripService.findAllForUser(req.user.id);
+  findAllForUser(@Req() req: any, @Query() query: FindTripsQueryDto) {
+    return this.tripService.findAllForUser(req.user.id, query);
   }
 
   @Get(':id')

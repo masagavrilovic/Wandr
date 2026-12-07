@@ -1,11 +1,11 @@
 import { createReducer, on } from "@ngrx/store";
-import { toTripSummary, Trip, TripSummary } from "../trips.models";
+import { toTripSummary, Trip, TripGroup, tripGroupOf, TripSummary } from "../trips.models";
 import { EntityAdapter, EntityState, createEntityAdapter } from '@ngrx/entity';
 import { CreateTripActions, DeleteTripActions, JoinTripActions, LeaveTripActions, LoadTripByIdActions, LoadTripsActions, UpdateTripActions } from "./trips.actions";
 import { failedOp, initialOperation, loadingOp, OperationState, successOp } from "../../shared/store/operation-state";
 
 export interface TripsState extends EntityState<TripSummary> {
-    list: OperationState;
+    lists: Record<TripGroup, OperationState>;
     create: OperationState;
     join: OperationState;
     detail: OperationState;
@@ -19,7 +19,7 @@ export interface TripsState extends EntityState<TripSummary> {
 export const initialState: TripsState = {
     ids: [],
     entities: {},
-    list: initialOperation,
+    lists: { active: initialOperation, archived: initialOperation },
     create: initialOperation,
     join: initialOperation,
     detail: initialOperation,
@@ -37,19 +37,25 @@ export const adapter: EntityAdapter<TripSummary> = createEntityAdapter<TripSumma
 
 export const tripsReducer = createReducer(
     initialState,
-    on(LoadTripsActions.loadTrips, (state) => ({
+    on(LoadTripsActions.loadTrips, (state, { group }) => ({
         ...state,
-        list: loadingOp()
+        lists: { ...state.lists, [group]: loadingOp() },
     })),
-    on(LoadTripsActions.loadTripsSuccess, (state, { trips }) => 
-        adapter.setAll(trips, {
-            ...state,
-            list: successOp()
-        })
-    ),
-    on(LoadTripsActions.loadTripsFailure, (state, { error }) => ({
+    on(LoadTripsActions.loadTripsSuccess, (state, { trips, group }) => {
+        const staleIds = (state.ids as number[]).filter(
+            (id) => tripGroupOf(state.entities[id]!.status) === group
+        );
+        return adapter.upsertMany(
+            trips,
+            adapter.removeMany(staleIds, {
+                ...state,
+                lists: { ...state.lists, [group]: successOp() },
+            })
+        );
+    }),
+    on(LoadTripsActions.loadTripsFailure, (state, { group, error }) => ({
         ...state,
-        list: failedOp(error)
+        lists: { ...state.lists, [group]: failedOp(error) },
     })),
     on(CreateTripActions.createTrip, (state) => ({
         ...state,

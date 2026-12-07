@@ -2,7 +2,11 @@ import { Component, inject, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { TripSummary } from '../../trips.models';
-import { selectActiveTripsWithoutHero, selectArchivedTrips, selectHeroTrip, selectTripsError, selectTripsLoading, selectTripsTotal } from '../../store/trips.selectors';
+import {
+  selectActiveTripsWithoutHero, selectArchivedError, selectArchivedLoaded, selectArchivedLoading,
+  selectArchivedTrips, selectHeroTrip, selectTripsError, selectTripsLoading,
+} from '../../store/trips.selectors';
+import { ArchiveActions } from '../../store/trips.actions';
 import { TripCard } from '../trip-card/trip-card';
 import { AsyncPipe } from '@angular/common';
 import { HeroTripCard } from '../hero-trip-card/hero-trip-card';
@@ -17,13 +21,22 @@ export class TripCardList {
   private readonly store = inject(Store);
   heroTrip$: Observable<TripSummary | null> = this.store.select(selectHeroTrip);
   activeTrips$: Observable<TripSummary[]> = this.store.select(selectActiveTripsWithoutHero);
-  archivedTrips$: Observable<TripSummary[]> = this.store.select(selectArchivedTrips);
   isLoading$: Observable<boolean> = this.store.select(selectTripsLoading);
   error$: Observable<string | null> = this.store.select(selectTripsError);
-  
+
+  archivedTrips$: Observable<TripSummary[]> = this.store.select(selectArchivedTrips);
+  archivedLoading$: Observable<boolean> = this.store.select(selectArchivedLoading);
+  archivedError$: Observable<string | null> = this.store.select(selectArchivedError);
+  archivedLoaded$: Observable<boolean> = this.store.select(selectArchivedLoaded);
+
   showArchivedTrips = signal(false);
 
   toggleArchive(): void {
-    this.showArchivedTrips.update(value => !value);
+    this.showArchivedTrips.update((value) => !value);
+    if (this.showArchivedTrips()) this.store.dispatch(ArchiveActions.opened());
+  }
+
+  retryArchive(): void {
+    this.store.dispatch(ArchiveActions.opened());
   }
 }

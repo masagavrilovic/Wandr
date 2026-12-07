@@ -1,6 +1,6 @@
-import { HttpClient } from "@angular/common/http";
+import { HttpClient, HttpParams } from "@angular/common/http";
 import { inject, Injectable } from "@angular/core";
-import { CreateTripPayload, Trip, TripSummary, UpdateTripPayload } from "./trips.models";
+import { CreateTripPayload, Trip, TripGroup, TripSummary, UpdateTripPayload } from "./trips.models";
 import { Observable } from "rxjs";
 
 @Injectable({ providedIn: 'root'})
@@ -8,8 +8,8 @@ export class TripsService {
     private http = inject(HttpClient);
     private baseUrl = 'http://localhost:3000/trip';
 
-    getAll(): Observable<TripSummary[]> {
-        return this.http.get<TripSummary[]>(this.baseUrl);
+    getAll(group: TripGroup): Observable<TripSummary[]> {
+        return this.http.get<TripSummary[]>(this.baseUrl, { params: new HttpParams().set('group', group) });
     }
 
     create(payload: CreateTripPayload, image?: File): Observable<Trip> {
