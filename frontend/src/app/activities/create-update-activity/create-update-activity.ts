@@ -97,32 +97,20 @@ export class CreateUpdateActivity implements OnInit {
     }
 
     const { title, date, time, location, category, notes } = this.activityForm.getRawValue();
+    const payload = {
+        name: title!,
+        date: date || null,
+        time: time || null,
+        address: location?.displayName ?? null,
+        latitude: location?.latitude ?? null,
+        longitude: location?.longitude ?? null,
+        category: category ?? undefined,
+        notes: notes?.trim() || null,
+    };
 
     if (this.isEditMode) {
-      const payload: UpdateActivityPayload = {
-        name: title!,
-        date: date || null,
-        time: time || null,
-        address: location?.displayName ?? null,
-        latitude: location?.latitude ?? null,
-        longitude: location?.longitude ?? null,
-        category: category ?? undefined,
-        notes: notes?.trim() || null,
-      };
-
       this.store.dispatch(UpdateActivityActions.updateActivity({ id: this.activity!.id, payload }));
     } else {
-      const payload: CreateActivityPayload = {
-        name: title!,
-        date: date || null,
-        time: time || null,
-        address: location?.displayName ?? null,
-        latitude: location?.latitude ?? null,
-        longitude: location?.longitude ?? null,
-        category: category ?? undefined,
-        notes: notes?.trim() || null,
-      };
-
       this.store.dispatch(CreateActivityActions.createActivity({ payload }));
     }
   }
