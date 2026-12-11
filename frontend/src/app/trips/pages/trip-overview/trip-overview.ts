@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
-import { distinctUntilChanged, filter } from 'rxjs';
+import { filter } from 'rxjs';
 import { selectSelectedTrip, selectSelectedTripId, selectTripDetailPending, selectTripLoadingByIdError, selectTripUpdating, selectUpdateTripError } from '../../store/trips.selectors';
 import { UpdateTripActions } from '../../store/trips.actions';
 import { AsyncPipe } from '@angular/common';
@@ -28,7 +28,7 @@ import { RealtimeActions } from '../../../shared/realtime/realtime.actions';
   selector: 'app-trip-overview',
   templateUrl: './trip-overview.html',
 })
-export class TripOverview{
+export class TripOverview {
   private store = inject(Store);
   private actions$ = inject(Actions);
 
@@ -43,7 +43,6 @@ export class TripOverview{
       .select(selectSelectedTripId)
       .pipe(
         filter((id): id is number => id !== null),
-        distinctUntilChanged(),
         takeUntilDestroyed(),
       )
       .subscribe((tripId) => this.store.dispatch(RealtimeActions.enter({ tripId })));

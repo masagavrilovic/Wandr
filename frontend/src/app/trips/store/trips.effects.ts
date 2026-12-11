@@ -56,7 +56,7 @@ export class TripsEffect {
 
     navigateAfterCreate$ = createEffect(() =>
         this.actions$.pipe(
-            ofType(CreateTripActions.createTripSuccess),
+            ofType(CreateTripActions.createTripSuccess, JoinTripActions.joinTripSuccess),
             tap(({ trip }) => this.router.navigate(['/trips', trip.id]))
         ),
         { dispatch: false }
